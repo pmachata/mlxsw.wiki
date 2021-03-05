@@ -66,6 +66,7 @@ Closely related are then filters.
 | **5.18**       | Action pedit ip / ip6 src / dst                             |
 | **6.5**        | Flower key l2_miss                                          |
 | **6.6**        | Flower port range matching                                  |
+| **xxx**        | Action trap_fwd                                             |
 
 #### Filters
 
@@ -483,14 +484,21 @@ The action `drop` causes matched packets to be removed from the pipeline.
 
 #### Trapping Packets to CPU
 
-The action `trap` removes matched packets from the HW pipeline and moves them to
-the CPU, where the normal Linux SW datapath takes over. Such packets can be
-observed through e.g. tcpdump or wireshark, unlike the normal HW-datapath
-packets.
+There are two actions that move packets from the HW datapath to the CPU, where
+the normal Linux SW datapath takes over:
 
-Note that in the SW datapath, the `trap` action drops the packet. Thus the
-action likely does not make sense unless specified as
-[`skip_sw`](#sw-and-hw-datapath).
+- The action `trap` drops matched packets. Note that in the SW datapath, the
+  `trap` action drops the packets as well. Thus the action likely does not make
+  sense unless specified as [`skip_sw`](#sw-and-hw-datapath).
+
+- The action `trap_fwd` sends copies of matched packets to the CPU. The original
+  is forwarded in the HW as usual. In the SW datapath, `trap_fwd` behaves as a
+  `pass`. However, because traffic that is trapped through the `trap_fwd` action
+  has been forwarded in the HW datapath, Linux does not bridge and forward it
+  the second time.
+
+Trapped traffic can be observed through e.g. tcpdump or wireshark, unlike the
+normal HW-datapath packets.
 
 The trapped packets will appear to ingress through the netdevice that
 corresponds to the front panel port through which the packet entered the switch.

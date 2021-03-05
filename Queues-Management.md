@@ -198,6 +198,12 @@ The following actions are supported:
   depends on the qevent. This action is only offloaded with RED `early_drop`
   qevent.
 
+- [`trap_fwd`](ACLs#trapping-packets-to-cpu), which copies the impacted packet
+  to the CPU (without dropping them in the HW datapath). This action is only
+  offloaded with RED `mark` qevent, and is
+  [reported](Packet-Drops-Monitoring#monitoring-hardware-originated-drops) under
+  `ecn_mark` trap.
+
 #### Configuring Qevents
 
 Qevents are configured when a qdisc is created. The general form is as follows:
@@ -725,6 +731,9 @@ The following qevents can be offloaded for RED qdisc:
   [reported](Packet-Drops-Monitoring#monitoring-hardware-originated-drops) under
   the `early_drop` trap.
 - `mark` - Filters at the `mark` qevent are invoked on ECN-marked packets.
+  Packets trapped by this qevent are
+  [reported](Packet-Drops-Monitoring#monitoring-hardware-originated-drops)
+  under the `ecn_mark` trap.
 
 #### Example
 
